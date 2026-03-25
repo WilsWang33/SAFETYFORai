@@ -1,6 +1,7 @@
 package com.wsp.safetyai.threat.ui
 
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
