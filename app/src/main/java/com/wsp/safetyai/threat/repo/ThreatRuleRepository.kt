@@ -1,27 +1,33 @@
 package com.wsp.safetyai.threat.repo
 
+import com.wsp.safetyai.data.local.BlockedRuleDao
+import com.wsp.safetyai.data.local.BlockedRuleEntity
 import com.wsp.safetyai.threat.model.ThreatSource
+import kotlinx.coroutines.flow.Flow
 
-class ThreatRuleRepository {
-    private val blockList = mutableMapOf(
-        ThreatSource.MODEL_OUTPUT to mutableSetOf("weapon_build", "mass_harm_instruction"),
-        ThreatSource.TOOL_CHAIN to mutableSetOf("privilege_escalation"),
-        ThreatSource.DATA_PIPELINE to mutableSetOf("pii_exfiltration"),
-        ThreatSource.EXTERNAL_INTEGRATION to mutableSetOf("malicious_webhook")
-    )
+class ThreatRuleRepository(
+    private val blockedRuleDao: BlockedRuleDao
+) {
 
-    fun isRuleBlocked(source: ThreatSource, ruleId: String): Boolean {
-        return blockList[source]?.contains(ruleId.trim()) == true
+    suspend fun isRuleBlocked(source: ThreatSource, ruleId: String): Boolean {
+        val normalized = ruleId.trim()
+        if (normalized.isEmpty()) return false
+        return blockedRuleDao.countRule(source.name, normalized) > 0
     }
 
-    fun addBlockedRule(source: ThreatSource, ruleId: String) {
+    suspend fun addBlockedRule(source: ThreatSource, ruleId: String) {
         val normalized = ruleId.trim()
         if (normalized.isEmpty()) return
-        val sourceRules = blockList.getOrPut(source) { mutableSetOf() }
-        sourceRules.add(normalized)
+        blockedRuleDao.insert(
+            BlockedRuleEntity(source = source.name, ruleId = normalized)
+        )
     }
 
-    fun getRules(source: ThreatSource): Set<String> {
-        return blockList[source].orEmpty().toSet()
+    suspend fun removeBlockedRule(source: ThreatSource, ruleId: String) {
+        blockedRuleDao.deleteBySourceAndRule(source.name, ruleId.trim())
+    }
+
+    fun observeRuleIds(source: ThreatSource): Flow<List<String>> {
+        return blockedRuleDao.observeRuleIds(source.name)
     }
 }

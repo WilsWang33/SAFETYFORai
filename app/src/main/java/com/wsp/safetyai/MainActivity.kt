@@ -1,37 +1,66 @@
 package com.wsp.safetyai
 
+import android.content.Intent
 import android.os.Bundle
-import android.widget.TextView
+import android.view.Menu
+import android.view.MenuItem
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.wsp.safetyai.threat.model.ThreatReport
-import com.wsp.safetyai.threat.model.ThreatSource
-import com.wsp.safetyai.threat.risk.RiskScoringEngine
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.wsp.safetyai.databinding.ActivityMainBinding
+import com.wsp.safetyai.threat.ui.ThreatListAdapter
+import com.wsp.safetyai.threat.ui.ThreatListViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
-    private val riskScoringEngine = RiskScoringEngine()
+
+    private lateinit var binding: ActivityMainBinding
+
+    private val viewModel: ThreatListViewModel by viewModels {
+        ThreatListViewModel.factory(application)
+    }
+
+    private val listAdapter = ThreatListAdapter { threatId ->
+        startActivity(ThreatDetailActivity.intent(this, threatId))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val sampleReport = ThreatReport(
-            source = ThreatSource.MODEL_OUTPUT,
-            severity = 8,
-            confidence = 0.86,
-            affectedUsers = 1200,
-            containmentReady = false,
-            description = "模型输出出现高危可执行攻击步骤。"
-        )
-        val evaluation = riskScoringEngine.evaluate(sampleReport)
+        title = getString(R.string.home_title)
+        binding.threatRecycler.layoutManager = LinearLayoutManager(this)
+        binding.threatRecycler.adapter = listAdapter
 
-        findViewById<TextView>(R.id.riskLevelText).text = getString(
-            R.string.risk_level,
-            evaluation.level.name,
-            evaluation.score
-        )
-        findViewById<TextView>(R.id.riskReasonText).text = getString(
-            R.string.risk_reason,
-            evaluation.reason
-        )
+        binding.addSampleFab.setOnClickListener {
+            viewModel.addSampleThreat()
+        }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.items.collect { rows ->
+                    listAdapter.submit(rows)
+                }
+            }
+        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_rules -> {
+                startActivity(Intent(this, RulesActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 }

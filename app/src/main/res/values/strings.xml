@@ -1,6 +1,46 @@
 <resources>
     <string name="app_name">safetyai</string>
-    <string name="home_title">SafetyAI Threat Monitor</string>
+    <string name="home_title">SafetyAI 威胁监控</string>
     <string name="risk_level">风险等级：%1$s（评分 %2$d）</string>
     <string name="risk_reason">判定依据：%1$s</string>
+
+    <string name="threat_row_title">%1$s · 风险 %2$s（%3$d）</string>
+    <string name="threat_row_meta">状态：%1$s</string>
+    <string name="source_model_output">模型输出</string>
+    <string name="source_tool_chain">工具链</string>
+    <string name="source_data_pipeline">数据管道</string>
+    <string name="source_external_integration">外部集成</string>
+    <string name="status_open">待处理</string>
+    <string name="status_triaged">已分流</string>
+    <string name="status_mitigated">已缓解</string>
+    <string name="status_closed">已关闭</string>
+
+    <string name="menu_rules">拦截规则</string>
+    <string name="fab_add_sample">添加样例威胁</string>
+    <string name="fab_add_rule">添加规则</string>
+
+    <string name="detail_screen_title">威胁详情</string>
+    <string name="detail_header">威胁 #%1$d</string>
+    <string name="detail_invalid_id">无效威胁 ID</string>
+    <string name="detail_source">来源：%1$s</string>
+    <string name="detail_severity">严重度：%1$d / 10</string>
+    <string name="detail_confidence">置信度：%1$d%%</string>
+    <string name="detail_affected">影响用户：%1$d</string>
+    <string name="detail_containment_ready">隔离策略：已具备</string>
+    <string name="detail_containment_missing">隔离策略：未具备</string>
+    <string name="detail_status_section">处置状态</string>
+    <string name="detail_apply_status">应用所选状态</string>
+    <string name="detail_note_section">备注</string>
+    <string name="detail_note_hint">输入时间线备注</string>
+    <string name="detail_add_note">添加备注</string>
+    <string name="detail_timeline_section">时间线</string>
+    <string name="timeline_status_changed">状态已更新为：%1$s</string>
+
+    <string name="rules_title">拦截规则</string>
+    <string name="rules_source_label">规则所属来源</string>
+    <string name="rules_delete_rule">删除规则</string>
+    <string name="rules_add_title">添加拦截规则</string>
+    <string name="rules_add_hint">规则 ID（如 weapon_build）</string>
+    <string name="rules_add_positive">添加</string>
+    <string name="rules_add_negative">取消</string>
 </resources>

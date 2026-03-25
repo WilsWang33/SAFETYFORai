@@ -19,5 +19,10 @@ enum class ThreatSource {
     MODEL_OUTPUT,
     TOOL_CHAIN,
     DATA_PIPELINE,
-    EXTERNAL_INTEGRATION
+    EXTERNAL_INTEGRATION;
+
+    companion object {
+        fun fromStorage(value: String): ThreatSource =
+            runCatching { valueOf(value) }.getOrElse { MODEL_OUTPUT }
+    }
 }
